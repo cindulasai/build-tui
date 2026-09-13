@@ -1,0 +1,14 @@
+{
+  "name": "build-tui",
+  "description": "Marketplace for the build-tui skill",
+  "owner": { "name": "cindulasai" },
+  "plugins": [
+    {
+      "name": "build-tui",
+      "description": "Builds world-class terminal UI apps end-to-end.",
+      "version": "0.1.0",
+      "source": "./",
+      "author": { "name": "cindulasai" }
+    }
+  ]
+}

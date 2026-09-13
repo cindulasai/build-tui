@@ -1,0 +1,8 @@
+node_modules/
+dist/
+eval/fixtures/hello-tui/hello-tui
+eval/fixtures/hello-tui/hello-tui.exe
+eval/fixtures/hello-tui/demo.gif
+eval/fixtures/hello-tui/demo.txt
+eval/fixtures/hello-tui/install-proof/
+.superpowers/
