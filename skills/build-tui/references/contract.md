@@ -9,7 +9,7 @@ Every ID ends `pass`, `fail`, `N-A: <reason>`, or `unverified: <reason>`, each w
 | UX-1 | `?` toggles a help overlay listing every key valid on the current screen | PTY: press `?` → keys visible; `?` or `Esc` → overlay gone |
 | UX-2 | `q`/`Esc` backs out one level, quits at top level; `Ctrl+C` exits from any state | PTY: each key from main and a nested view; process exits; SEC-2 holds |
 | UX-3 | Footer shows the keys valid on the current screen | Golden snapshot of each main view includes footer |
-| UX-4 | `/` filters any list that can exceed one screen; `Esc` clears the filter | PTY: `/`, type, list narrows, `Esc` restores. N-A only if the app has no lists |
+| UX-4 | `/` opens a visible filter input showing the typed query; any list that can exceed one screen narrows as you type; `Esc` clears the filter | PTY: `/`, type `abc`, screen shows `abc` in the filter input and the list narrows; `Esc` restores the full list and hides the input. N-A only if the app has no lists |
 | UX-5 | Arrows and `hjkl` both navigate; every action is reachable by keyboard | PTY: navigate with both sets; keymap has no mouse-only action |
 | UX-6 | Fully usable at 80x24; at 40x10 shows a compact layout or a "terminal too small" message; resize reflows | PTY at 80x24 and 40x10; resize 120x40 → 60x20 while rendering; no panic, no overlap |
 | UX-7 | `NO_COLOR` disables color; meaning never relies on color alone (label or symbol too); theme follows terminal background | PTY with `NO_COLOR=1`: output has no color SGR codes; status visible as text |

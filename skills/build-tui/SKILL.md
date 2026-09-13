@@ -124,3 +124,4 @@ Print only: slug · stack · one-line product statement · artifact paths · SCO
 | "The installer works on my machine" | Prove it from local artifacts in a dir with a space, then run the tamper test. |
 | "Publishing is one command, just do it" | Never. Print the commands. |
 | "Research is overkill for a small tool" | Phase 1 feeds every Phase 2 proposal; skipping it makes you guess. |
+| "Filtering narrows the list, so UX-4 passes" | The typed query must be visible on screen while filtering; assert the query text in the PTY test (UX-4). |
