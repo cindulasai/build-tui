@@ -17,8 +17,9 @@ All stacks also need: `node` (tui-test PTY layer), `vhs` + `ttyd` + `ffmpeg` (de
 |---|---|---|
 | Go | Bubble Tea v2 missed resize events on Windows (charmbracelet/bubbletea#1601) | UX-6 resize attack on Windows; if it reproduces, poll size on a ticker on Windows |
 | Go | Blocking I/O inside `Update` freezes UI | All I/O in `tea.Cmd`; UX-9 proof |
-| Rust | Panic leaves raw mode on | Install a panic hook that restores the terminal before printing (SEC-2) |
+| Rust | Panic leaves raw mode on; a panic hook alone does not cover SIGINT/SIGTERM | Install a panic hook **and** a SIGINT/SIGTERM handler (`tokio::signal` or `signal-hook`) that both restore the terminal (SEC-2) |
 | Rust | crossterm on legacy conhost/MinTTY lacks events | README states Windows Terminal is required on Windows |
 | Python | Users lack Python | Ship PyInstaller binaries; never require `pip` for end users |
 | TypeScript | Native Zig core per platform | Build per target in CI matrix; mark unbuilt targets unverified |
+| All | Every stack needs a signal handler, not just Rust | Go: Bubble Tea handles OS signals by default (verify); Python and TypeScript install their own signal/exception handler that restores the terminal (SEC-2) |
 | All | East-Asian wide chars and emoji misalign columns | Measure with the library's display-width function, never `len()`; UX-6 attack uses CJK/emoji |

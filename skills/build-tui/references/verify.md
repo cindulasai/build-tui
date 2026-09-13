@@ -68,6 +68,14 @@ Test the oracle once: break the behavior on purpose, confirm the test fails, res
 - Exit code 0 is never proof: graceful quits, usage errors and crashes can all exit 0 or non-zero.
 - Hostile data fixture: every app that renders external text ships a fixture containing `\x1b]0;pwned\x07`, `\x1b[31m` and `\r`. The sanitizer unit test is the proof for SEC-1 (a title-changing sequence is invisible on screen either way); the PTY run of the fixture must show the surrounding text and no crash.
 
+## Evidence check (Phase 5)
+
+Mechanical, not manual: run after every story and before the sweep. Fails on any `evidence/**/*.txt` with a BOM, a first line not starting `COMMAND: `, or a last non-empty line not matching `EXIT_CODE: <int>`; prints offending paths and exits non-zero.
+
+```
+node -e "const fs=require('fs'),path=require('path');const bad=[];function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(e.name.endsWith('.txt')){const buf=fs.readFileSync(p);const bom=buf.length>=3&&buf[0]===0xEF&&buf[1]===0xBB&&buf[2]===0xBF;const text=buf.toString('utf8').replace(/^\uFEFF/,'');const lines=text.split(/\r?\n/).filter(l=>l.length);const first=lines[0]||'';const last=lines[lines.length-1]||'';const badc=!first.startsWith('COMMAND: ');const bade=!/^EXIT_CODE: \d+$/.test(last);if(bom||badc||bade)bad.push(p+' ['+(bom?'BOM ':'')+(badc?'no-COMMAND ':'')+(bade?'no-EXIT_CODE':'')+']');}}}if(fs.existsSync('evidence'))walk('evidence');if(bad.length){console.log(bad.join('\n'));process.exit(1)}console.log('OK')"
+```
+
 ## Attack suite (Phase 5)
 
 | Attack | How | Pass when | IDs |
@@ -76,7 +84,7 @@ Test the oracle once: break the behavior on purpose, confirm the test fails, res
 | Tiny + resize | Start 40x10; resize 120x40 → 60x20 → 80x24 mid-render | Compact layout or "too small"; footer at 80x24; no overlap | UX-6 |
 | No color | `NO_COLOR=1` | No color SGR in output; statuses readable | UX-7 |
 | Bad config | Corrupt config file in OS config dir | One-line error, exit 2 | UX-8 |
-| Slow path | Large dataset or network latency fixture; press `?` mid-operation | Overlay appears, progress shown | UX-9 |
+| Slow path | Set the app's test-only slow-operation hook (contract UX-9, e.g. `<APP>_TEST_DELAY_MS`); press `?` mid-operation | Overlay appears, progress shown | UX-9 |
 | Non-TTY | `<app> --help`, `<app> --version`, `<app> > out.txt` | Plain output, no alt-screen codes in file | UX-10 |
 | Destroy | Trigger delete/overwrite, press `Enter` | Nothing destroyed | UX-11 |
 | Hostile text | Hostile data fixture + CJK/emoji names | No `pwned`, columns aligned | SEC-1, UX-6 |

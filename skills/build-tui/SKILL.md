@@ -16,7 +16,7 @@ The request is not for an interactive terminal app (GUI, web, non-interactive sc
 
 ## Rules
 
-1. **Evidence or it didn't happen.** Evidence file: first line `COMMAND: <exact command>`, last line `EXIT_CODE: <int>`. TUI behavior is proven by screen output in a real PTY (references/verify.md), never by exit code or unit tests alone.
+1. **Evidence or it didn't happen.** Evidence file: first line `COMMAND: <exact command>`, last line `EXIT_CODE: <int>`, UTF-8 **without BOM** — Windows PowerShell 5.1 `Out-File`/`Set-Content -Encoding utf8` add one; write with `[IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false))` or from Bash/Node instead. TUI behavior is proven by screen output in a real PTY (references/verify.md), never by exit code or unit tests alone.
 2. **The user decides; you propose.** Phase 2 is the only questioning phase. After it, ask nothing except the Phase 7 blocked question.
 3. **OS-aware.** Detect the host OS once. Every command, path, installer and README line matches the target OS: PowerShell + winget on Windows, zsh + brew on macOS, sh + distro packages on Linux.
 4. **Never:** invent secrets, publish or push, run destructive or paid actions, install tools without the Phase 2 toolchain confirm.
@@ -28,8 +28,8 @@ The request is not for an interactive terminal app (GUI, web, non-interactive sc
 ```
 builds/<slug>/
   00-seed.txt  00-interview.md  01-research.md  02-spec.md
-  03-plan.md   04-stories.md    05-ledger.md
-  evidence/US-<n>/   committed proof
+  03-plan.md   04-stories.md    05-ledger.md     06-sweep.md
+  evidence/US-<n>/   evidence/sweep/<ID>-<attack>.txt   committed proof
   adversary/         gitignored scratch
   app/               the product
 ```
@@ -92,7 +92,8 @@ Per story (first `todo` whose deps are finished):
 
 ## Phase 5 — Terminal attack sweep
 
-A fresh adversary runs the references/verify.md Attack suite against a release build. Every contract ID gets pass / fail / N-A / unverified with evidence. Then:
+A fresh adversary runs the references/verify.md Attack suite against a release build. Every contract ID gets pass / fail / N-A / unverified, evidence at `evidence/sweep/<ID>-<attack>.txt`, and a row in committed `06-sweep.md` (`| ID | result | evidence |`). Then:
+- Run the verify.md evidence check over all of `evidence/`; any failure reopens the owning story.
 - Replay the 3 spec scenarios keystroke by keystroke in a PTY.
 - Re-run the full test suite from clean.
 - Check that every done story has a commit touching its declared files.
@@ -102,7 +103,7 @@ Any fail → reopen the story → Phase 4.
 
 ## Phase 6 — Ship (local) → references/ship.md
 
-Fill templates/install.sh, templates/install.ps1, templates/release.yml, templates/demo.tape and templates/README.md.tmpl into `app/`. Run the ship.md local proof: snapshot build of all targets, host-OS one-line install from local artifacts (install dir with a space), tamper test, workflow lint, VHS demo. VHS known-broken on the host (e.g. native Windows, charmbracelet/vhs#631) → mark PKG-5 `unverified: host vhs defect` and make sure `app/.github/workflows/release.yml` renders the demo in CI; never block shipping on it. Print the publish commands; never run them.
+The shipped product is `app/` alone: its release workflow always lives at `app/.github/workflows/release.yml` and publish commands run from `app/`, never from `builds/<slug>/` (references/ship.md). Fill templates/install.sh, templates/install.ps1, templates/release.yml, templates/demo.tape and templates/README.md.tmpl into `app/`. Run the ship.md local proof: snapshot build of all targets, host-OS one-line install from local artifacts (install dir with a space), tamper test, workflow lint, VHS demo. VHS known-broken on the host (e.g. native Windows, charmbracelet/vhs#631) → mark PKG-5 `unverified: host vhs defect` and make sure `app/.github/workflows/release.yml` renders the demo in CI; never block shipping on it. Print the publish commands; never run them.
 
 ## Phase 7 — Report
 
@@ -125,3 +126,4 @@ Print only: slug · stack · one-line product statement · artifact paths · SCO
 | "Publishing is one command, just do it" | Never. Print the commands. |
 | "Research is overkill for a small tool" | Phase 1 feeds every Phase 2 proposal; skipping it makes you guess. |
 | "Filtering narrows the list, so UX-4 passes" | The typed query must be visible on screen while filtering; assert the query text in the PTY test (UX-4). |
+| "Footer is correct on the main screen" | Every modal, dialog and overlay state needs its own footer assertion (UX-3). |
