@@ -47,7 +47,7 @@ builds/<slug>/
 
 ## Phase 2 — Interview → `00-interview.md`, `02-spec.md`
 
-Categories, in order: 1 Purpose & users · 2 MVP features (in/out) · 3 Screens · 4 Keymap · 5 Data & config · 6 Stack · 7 Platforms, packaging & repo owner/name · 8 Security & privacy.
+Categories, in order: 1 Purpose & users · 2 MVP features (in/out) · 3 Screens · 4 Keymap · 5 Data & config · 6 Stack · 7 Platforms, packaging & repo owner/name/visibility · 8 Security & privacy.
 
 For each category:
 1. Draft a proposal from seed + research: stack from references/stacks.md; keymap and security from references/contract.md; packaging from references/ship.md. Screens = an ASCII mockup at 80x24 for every main view.
@@ -103,7 +103,7 @@ Any fail → reopen the story → Phase 4.
 
 ## Phase 6 — Ship (local) → references/ship.md
 
-The shipped product is `app/` alone, workflows under `app/.github/workflows/`. Fill templates/install.sh, templates/install.ps1, templates/release.yml, templates/demo.tape and templates/README.md.tmpl into `app/` per references/ship.md. Run its local proof: snapshot build of all targets, host-OS one-line install from local artifacts (install dir with a space), tamper test, workflow lint, VHS demo. VHS broken on the host (native Windows, charmbracelet/vhs#631) → PKG-5 `unverified: host vhs defect`, rendered by the CI `demo` job; never block shipping on it. Print the publish commands; never run them.
+The shipped product is `app/` alone, workflows under `app/.github/workflows/`. Fill templates/install.sh, templates/install.ps1, templates/release.yml, templates/demo.tape and templates/README.md.tmpl into `app/` per references/ship.md. Run its local proof: snapshot build of all targets, host-OS one-line install from local artifacts (install dir with a space), tamper test, workflow lint, VHS demo. VHS broken on the host (native Windows, charmbracelet/vhs#631) → PKG-5 `unverified: host vhs defect`, rendered by the CI `demo` job; never block shipping on it. After the local proof passes, commit `app/` (`ship: fill install/CI/demo templates`) — the publish export only contains committed files. Print the publish commands; never run them.
 
 ## Phase 7 — Report
 

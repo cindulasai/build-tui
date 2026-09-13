@@ -87,7 +87,9 @@ The published repo is `app/` alone. Export only its tracked files (Phase 4's `ap
 
 macOS/Linux:
 ```
+git -C "<build>" add app && git -C "<build>" commit -m "ship: fill install/CI/demo templates"
 mkdir -p "<release>" && git -C "<build>" archive HEAD:app | tar -x -C "<release>"
+ls "<release>/install.sh" "<release>/install.ps1" "<release>/README.md" "<release>/demo.tape" "<release>"/.github/workflows/*.yml
 cd "<release>" && git init -b main && git add -A && git status --short
 git commit -m "<app> v0.1.0"
 gh repo create <owner>/<repo> <visibility> --source . --push
@@ -96,8 +98,10 @@ git tag v0.1.0 && git push origin v0.1.0
 
 Windows (PowerShell):
 ```
+git -C "<build>" add app; git -C "<build>" commit -m "ship: fill install/CI/demo templates"
 New-Item -ItemType Directory "<release>" | Out-Null
 git -C "<build>" archive -o "<release>.tar" HEAD:app; tar -xf "<release>.tar" -C "<release>"; Remove-Item "<release>.tar"
+Test-Path "<release>\install.sh","<release>\install.ps1","<release>\README.md","<release>\demo.tape","<release>\.github\workflows\*.yml"
 Set-Location "<release>"; git init -b main; git add -A; git status --short
 git commit -m "<app> v0.1.0"
 gh repo create <owner>/<repo> <visibility> --source . --push
