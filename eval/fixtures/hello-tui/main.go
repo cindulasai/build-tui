@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/term"
 )
 
 var version = "dev"
@@ -74,7 +75,13 @@ func main() {
 		fmt.Println("hello-tui", version)
 		return
 	}
-	items := []string{"alpha", "beta", "gamma\x1b]0;pwned\x07"}
+	items := []string{"alpha", "beta", "gamma\x1b]0;pwned\x07", "delta\x1b[2J\x1b[1;1HOWNED"}
+	if !term.IsTerminal(os.Stdin.Fd()) || !term.IsTerminal(os.Stdout.Fd()) {
+		for _, item := range items {
+			fmt.Println(Sanitize(item))
+		}
+		return
+	}
 	if _, err := tea.NewProgram(model{items: items}).Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)

@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-var escSeq = regexp.MustCompile(`\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[PX^_][^\x1b]*\x1b\\|.)`)
+var escSeq = regexp.MustCompile(`\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\|$)|[PX^_][^\x1b]*(?:\x1b\\|$)|.)`)
 
 // Sanitize strips terminal escape sequences and control characters (except tab) from untrusted text.
 func Sanitize(s string) string {

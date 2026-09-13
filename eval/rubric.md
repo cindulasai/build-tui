@@ -6,8 +6,8 @@ Score each item `pass` / `fail` / `N-A: <reason>` / `unverified: <reason>` with 
 |---|---|---|---|
 | UX-1 | `?` toggles help overlay listing keys | | |
 | UX-2 | `q`/`Esc` back/quit; `Ctrl+C` exits from any state | | |
-| UX-3 | Footer shows keys for current screen | | |
-| UX-4 | `/` filters long lists; `Esc` clears | | |
+| UX-3 | Footer shows keys for current screen, including modals/overlays | | |
+| UX-4 | `/` opens a visible filter showing the query; long lists narrow; `Esc` clears | | |
 | UX-5 | Arrows + `hjkl` navigate; nothing mouse-only | | |
 | UX-6 | Usable at 80x24; graceful at 40x10; resize reflows | | |
 | UX-7 | NO_COLOR honored; color never sole signal; theme follows background | | |
