@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,10 +10,20 @@ const errors = [];
 const fail = (m) => errors.push(m);
 const read = (p) => (existsSync(p) ? readFileSync(p, "utf8") : (fail(`missing: ${p}`), ""));
 const ids = (text) => new Set(text.match(/\b(?:UX|SEC)-\d+\b/g) ?? []);
+const parseJSON = (text, path) => {
+  try {
+    return JSON.parse(text || "{}");
+  } catch (e) {
+    fail(`invalid JSON: ${path}: ${e.message}`);
+    return {};
+  }
+};
 
 function checkPlugin() {
-  const plugin = JSON.parse(read(join(root, ".claude-plugin", "plugin.json")) || "{}");
-  const market = JSON.parse(read(join(root, ".claude-plugin", "marketplace.json")) || "{}");
+  const pluginPath = join(root, ".claude-plugin", "plugin.json");
+  const plugin = parseJSON(read(pluginPath), pluginPath);
+  const marketPath = join(root, ".claude-plugin", "marketplace.json");
+  const market = parseJSON(read(marketPath), marketPath);
   if (plugin.name !== "build-tui") fail("plugin.json name must be build-tui");
   if (!/^\d+\.\d+\.\d+$/.test(plugin.version ?? "")) fail("plugin.json version must be semver");
   const entry = market.plugins?.find((p) => p.name === "build-tui");
@@ -30,7 +40,7 @@ function checkContract() {
 }
 
 function checkSkill() {
-  const text = read(join(skillDir, "SKILL.md"));
+  const text = read(join(skillDir, "SKILL.md")).replace(/^\uFEFF/, "");
   if (!text) return;
   const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!fm) return fail("SKILL.md missing frontmatter");
