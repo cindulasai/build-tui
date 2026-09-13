@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -64,6 +64,7 @@ function checkSkill() {
 }
 
 const checks = { plugin: checkPlugin, contract: checkContract, skill: checkSkill };
+if (only && !(only in checks)) fail(`unknown scope ${only}`);
 for (const [key, fn] of Object.entries(checks)) if (!only || only === key) fn();
 if (errors.length) {
   console.error(errors.map((e) => `FAIL ${e}`).join("\n"));

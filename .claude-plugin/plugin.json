@@ -1,6 +1,6 @@
 {
   "name": "build-tui",
-  "description": "Builds world-class terminal UI apps end-to-end: research, confirm-per-category interview, adversarial real-terminal verification, one-command cross-OS install.",
+  "description": "Builds terminal UI apps end-to-end: research, confirm-per-category interview, adversarial real-terminal verification, one-command cross-OS install.",
   "version": "0.1.0",
   "author": { "name": "cindulasai" },
   "homepage": "https://github.com/cindulasai/build-tui",
