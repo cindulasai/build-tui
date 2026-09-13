@@ -13,6 +13,7 @@ $Base = [Environment]::GetEnvironmentVariable("${Prefix}_INSTALL_BASE")
 if (-not $Base) { $Base = "https://github.com/$Repo/releases/latest/download" }
 $BinDir = [Environment]::GetEnvironmentVariable("${Prefix}_INSTALL_DIR")
 if (-not $BinDir) { $BinDir = Join-Path $env:LOCALAPPDATA "Programs\$App" }
+# keep in sync with release targets
 $Arch = switch ($env:PROCESSOR_ARCHITECTURE) {
   'AMD64' { 'amd64' }
   'ARM64' { 'arm64' }

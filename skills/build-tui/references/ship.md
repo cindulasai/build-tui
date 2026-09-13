@@ -49,6 +49,8 @@ Never `disable: true`: CI's `release` job would pass without publishing. GoRelea
 | Python | `release.yml` matrix: PyInstaller `--onefile` per OS → archive; final job `sha256sum * > checksums.txt` and `gh release create "$GITHUB_REF_NAME" *` | as Go | `checksums.txt` | templates as is |
 | TypeScript (Bun) | as Python, building with `bun build --compile --target=bun-<linux\|darwin\|windows>-<x64\|arm64> ./src/index.tsx --outfile <app>` | as Go | `checksums.txt` | templates as is |
 
+Every OS/arch `install.sh`/`install.ps1` accept must be in this row's target list (GoReleaser goos/goarch, dist targets, CI matrix); drop any other arch from the installer so it errors "unsupported architecture" before any download instead of a 404, and Local proof step 2 confirms this match.
+
 Every non-Go stack also writes `app/.github/workflows/ci.yml`: templates/release.yml's `test` and `demo` jobs with the stack's build and test steps (PKG-4, PKG-5).
 
 ## Fill templates
@@ -71,8 +73,8 @@ The installers read two overrides, used by the local proof: `<APP>_INSTALL_BASE`
 
 `<build>` is the absolute `builds/<slug>` path; `<dist>` the absolute artifact dir.
 
-1. Snapshot build → PKG-1 evidence. Go: `GORELEASER_LOCAL=1 goreleaser release --snapshot --clean` (PowerShell: `$env:GORELEASER_LOCAL='1'; goreleaser release --snapshot --clean`). Rust: `dist build` (targets the host cannot cross-compile, e.g. macOS from Windows, are `unverified: needs CI`). Others: the stack's script.
-2. Host-OS install from local artifacts into a dir with a space:
+1. Re-run the stack's SEC-4 dependency audit (contract.md's command: `govulncheck ./...`, `cargo audit`, `pip-audit`, or `bun audit`) immediately before shipping — any finding reopens the Security story (upgrade/patch, re-prove). Then snapshot build → PKG-1 evidence. Go: `GORELEASER_LOCAL=1 goreleaser release --snapshot --clean` (PowerShell: `$env:GORELEASER_LOCAL='1'; goreleaser release --snapshot --clean`). Rust: `dist build` (targets the host cannot cross-compile, e.g. macOS from Windows, are `unverified: needs CI`). Others: the stack's script.
+2. Host-OS install from local artifacts into a dir with a space. First confirm `install.sh`/`install.ps1`'s arch cases match the target list exactly (no extra, none missing):
    - Windows: `$env:<APP>_INSTALL_BASE='file://<dist, forward slashes>'; $env:<APP>_INSTALL_DIR='<dir with space>'`, then both `powershell -NoProfile -ExecutionPolicy Bypass -File <build>\app\install.ps1` and `Get-Content -Raw <build>\app\install.ps1 | iex` (the real `irm | iex` path)
    - macOS/Linux: `<APP>_INSTALL_BASE=file://<dist> <APP>_INSTALL_DIR="/tmp/<app> bin" sh <build>/app/install.sh`
    - Then run the installed binary `--version` plus one PTY smoke test → PKG-2 evidence. Remove the PATH entry the proof added.

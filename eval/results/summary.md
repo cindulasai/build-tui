@@ -18,3 +18,16 @@ Merged from `eval/results/pilot-a.md`, pilot B's builder/scorer report, and the 
 
 - pilot-a PRC-4 `unverified` came from the scorer applying the no-subagent rule even though adversary evidence exists (adversary/US-1..9) — scorer misapplication, not a skill gap.
 - PKG-5 `unverified: host vhs defect` on both pilots is the accepted R10 outcome (native-Windows VHS defect, charmbracelet/vhs#631) — not a skill gap.
+
+## Scores
+
+| Run | Skill | Pass | Fail | N-A | Unverified |
+|---|---|---|---|---|---|
+| baseline-a (no skill, Go) | none | 8 | 17 | 1 | 0 |
+| pilot-a run 1 (Go) | pre-fix | 21 | 2 | 0 | 3 |
+| pilot-b run 1 (Rust) | pre-fix | 20 | 5 | 0 | 1 |
+| pilot-b final (Rust) | final (3851bb9) | 22 | 2 | 0 | 2 |
+
+Final run's two fails (SEC-4 post-build advisory, PKG-1 arch/target mismatch) are closed by the ship.md checks added after it; unverified rows are Windows-host limits (VHS vhs#631 → CI demo job; SIGTERM → CI).
+
+Run-1 PTY crash-text checks used a non-global regex that tui-test 0.0.4 always passes, so run-1 "no crash text" results were not real proof.

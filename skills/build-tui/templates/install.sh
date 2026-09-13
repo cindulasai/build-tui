@@ -24,6 +24,7 @@ main() {
 
   os=$(uname -s | tr '[:upper:]' '[:lower:]')
   case "$os" in linux|darwin) ;; *) echo "unsupported OS: $os" >&2; exit 1 ;; esac
+  # keep in sync with release targets
   arch=$(uname -m)
   case "$arch" in
     x86_64|amd64) arch=amd64 ;;
