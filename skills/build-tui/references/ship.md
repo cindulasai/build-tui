@@ -76,11 +76,25 @@ OWNER/REPO: the user's answer in category 7; else `git config user.name` and the
 
 ## Publish commands (print, never run)
 
-Before tagging, confirm `app/.goreleaser.yaml` will not silently no-op the release: macOS/Linux `grep -n "disable" app/.goreleaser.yaml`; Windows PowerShell `Select-String -Path app\.goreleaser.yaml -Pattern 'disable'`. Either must show no match, or a match whose value is the `GORELEASER_LOCAL`-gated template (`disable: '{{ isEnvSet "GORELEASER_LOCAL" }}'`) — never a bare `disable: true`, which would make CI's `release` job exit 0 without publishing anything.
+The published repo is `app/` alone — its own git root, containing `.github/workflows/release.yml`; interview/spec/ledger/evidence stay in the private build repo. Publish from a clean copy of `app/` made outside the build repo, so `git init`/`--source .`/`--push` never run inside the tracked `builds/<slug>/` tree or touch its history. The copy has no `.gitignore` (the build repo's lives at `builds/<slug>/`, not `app/`) — delete `dist/`, `node_modules/`, `target/` (whichever exist for the stack) from the copy before `git add -A`.
 
+Before tagging, confirm the copy's `.goreleaser.yaml` will not silently no-op the release: macOS/Linux `grep -n "disable" .goreleaser.yaml` (run inside `<repo>-release`); Windows PowerShell `Select-String -Path .goreleaser.yaml -Pattern 'disable'`. Either must show no match, or a match whose value is the `GORELEASER_LOCAL`-gated template (`disable: '{{ isEnvSet "GORELEASER_LOCAL" }}'`) — never a bare `disable: true`, which would make CI's `release` job exit 0 without publishing anything.
+
+macOS/Linux:
 ```
-cd builds/<slug>/app
+cp -R builds/<slug>/app ../<repo>-release && cd ../<repo>-release
+rm -rf dist node_modules target
+git init -b main && git add -A && git commit -m "<app> v0.1.0"
 gh repo create <owner>/<repo> --public --source . --push
 git tag v0.1.0 && git push origin v0.1.0
+```
+
+Windows (PowerShell):
+```
+Copy-Item -Recurse builds\<slug>\app ..\<repo>-release; Set-Location ..\<repo>-release
+Remove-Item -Recurse -Force dist, node_modules, target -ErrorAction SilentlyContinue
+git init -b main; git add -A; git commit -m "<app> v0.1.0"
+gh repo create <owner>/<repo> --public --source . --push
+git tag v0.1.0; git push origin v0.1.0
 ```
 CI then tests on Windows/macOS/Linux and publishes the release; the README one-liners work once the release exists.

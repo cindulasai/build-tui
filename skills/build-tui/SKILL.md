@@ -103,7 +103,7 @@ Any fail → reopen the story → Phase 4.
 
 ## Phase 6 — Ship (local) → references/ship.md
 
-The shipped product is `app/` alone: its release workflow always lives at `app/.github/workflows/release.yml` and publish commands run from `app/`, never from `builds/<slug>/` (references/ship.md). Fill templates/install.sh, templates/install.ps1, templates/release.yml, templates/demo.tape and templates/README.md.tmpl into `app/`. Run the ship.md local proof: snapshot build of all targets, host-OS one-line install from local artifacts (install dir with a space), tamper test, workflow lint, VHS demo. VHS known-broken on the host (e.g. native Windows, charmbracelet/vhs#631) → mark PKG-5 `unverified: host vhs defect` and make sure `app/.github/workflows/release.yml` renders the demo in CI; never block shipping on it. Print the publish commands; never run them.
+The shipped product is `app/` alone: its release workflow always lives at `app/.github/workflows/release.yml`, and publish commands run from a clean copy of `app/` outside the build repo, never from `builds/<slug>/` directly (references/ship.md). Fill templates/install.sh, templates/install.ps1, templates/release.yml, templates/demo.tape and templates/README.md.tmpl into `app/`. Run the ship.md local proof: snapshot build of all targets, host-OS one-line install from local artifacts (install dir with a space), tamper test, workflow lint, VHS demo. VHS known-broken on the host (e.g. native Windows, charmbracelet/vhs#631) → mark PKG-5 `unverified: host vhs defect` and make sure `app/.github/workflows/release.yml` renders the demo in CI; never block shipping on it. Print the publish commands; never run them.
 
 ## Phase 7 — Report
 
