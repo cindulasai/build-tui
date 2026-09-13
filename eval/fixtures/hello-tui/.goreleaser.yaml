@@ -15,5 +15,6 @@ checksum:
   name_template: checksums.txt
 snapshot:
   version_template: "{{ incpatch .Version }}-snapshot"
+# GORELEASER_LOCAL=1 is set only for the local no-remote proof (see ship.md); CI leaves it unset so releases publish normally.
 release:
-  disable: true
+  disable: '{{ isEnvSet "GORELEASER_LOCAL" }}'

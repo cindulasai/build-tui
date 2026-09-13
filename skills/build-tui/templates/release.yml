@@ -22,6 +22,29 @@ jobs:
       - run: go build -o . .
       - run: npm ci
       - run: npm run e2e
+  demo:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go build -o . .
+      - uses: charmbracelet/vhs-action@v2
+        with:
+          path: demo.tape
+      - run: |
+          if grep -qE 'panic:|goroutine [0-9]+ \[|Traceback|panicked at' demo.txt; then
+            echo "demo.txt contains a crash signature" >&2
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo
+          path: |
+            demo.gif
+            demo.txt
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: test
