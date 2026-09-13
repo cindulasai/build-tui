@@ -1,4 +1,4 @@
-﻿# TUI contract
+# TUI contract
 
 Every ID ends `pass`, `fail`, `N-A: <reason>`, or `unverified: <reason>`, each with an evidence path. "Proof" is the minimum evidence.
 
@@ -13,7 +13,7 @@ Every ID ends `pass`, `fail`, `N-A: <reason>`, or `unverified: <reason>`, each w
 | UX-5 | Arrows and `hjkl` both navigate; every action is reachable by keyboard | PTY: navigate with both sets; keymap has no mouse-only action |
 | UX-6 | Fully usable at 80x24; at 40x10 shows a compact layout or a "terminal too small" message; resize reflows | PTY at 80x24 and 40x10; resize 120x40 → 60x20 while rendering; no panic, no overlap |
 | UX-7 | `NO_COLOR` disables color; meaning never relies on color alone (label or symbol too); theme follows terminal background | PTY with `NO_COLOR=1`: output has no color SGR codes; status visible as text |
-| UX-8 | Config lives in OS dir: `` or `~/.config/<app>` (Linux), `~/Library/Application Support/<app>` (macOS), `%APPDATA%\<app>` (Windows); invalid config prints one line naming file and problem, exit 2 | Unit test of path resolver per OS; run with corrupt config file |
+| UX-8 | Config lives in OS dir: `$XDG_CONFIG_HOME` or `~/.config/<app>` (Linux), `~/Library/Application Support/<app>` (macOS), `%APPDATA%\<app>` (Windows); invalid config prints one line naming file and problem, exit 2 | Unit test of path resolver per OS; run with corrupt config file |
 | UX-9 | Work that can exceed 200ms runs off the UI loop with spinner or progress; keys stay responsive; `Esc` cancels | PTY: start slow operation, press `?` mid-way, overlay appears |
 | UX-10 | `--help` and `--version` print plain text and exit 0; when stdout is not a TTY the app never enters raw mode or alt screen | Run both flags; run `<app> > out.txt` and inspect |
 | UX-11 | Destructive actions (delete, overwrite, kill) require confirmation with default No | PTY: trigger action, press `Enter` → nothing destroyed |
