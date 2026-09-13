@@ -16,7 +16,7 @@ The request is not for an interactive terminal app (GUI, web, non-interactive sc
 
 ## Rules
 
-1. **Evidence or it didn't happen.** Evidence file: first line `COMMAND: <exact command>`, last line `EXIT_CODE: <int>`, UTF-8 **without BOM** — Windows PowerShell 5.1 `Out-File`/`Set-Content -Encoding utf8` add one; write with `[IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false))` or from Bash/Node instead. TUI behavior is proven by screen output in a real PTY (references/verify.md), never by exit code or unit tests alone.
+1. **Evidence or it didn't happen.** Evidence file: `.txt`, first line `COMMAND: <exact command>`, last line `EXIT_CODE: <int>`, UTF-8 **without BOM** — Windows PowerShell 5.1 `Out-File`/`Set-Content -Encoding utf8` add one; write with `[IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false))` or from Bash/Node instead. TUI behavior is proven by screen output in a real PTY (references/verify.md), never by exit code or unit tests alone.
 2. **The user decides; you propose.** Phase 2 is the only questioning phase. After it, ask nothing except the Phase 7 blocked question.
 3. **OS-aware.** Detect the host OS once. Every command, path, installer and README line matches the target OS: PowerShell + winget on Windows, zsh + brew on macOS, sh + distro packages on Linux.
 4. **Never:** invent secrets, publish or push, run destructive or paid actions, install tools without the Phase 2 toolchain confirm.
@@ -68,7 +68,7 @@ Log every question and answer verbatim in `00-interview.md`. Write `02-spec.md` 
 
 ## Phase 4 — Build loop → `05-ledger.md`, `evidence/`
 
-Setup: `git init` in `builds/<slug>/`; `.gitignore` for dependencies, build output, `dist/`, `.env*`, `adversary/`. Ledger:
+Setup: `git init` in `builds/<slug>/`; `.gitignore`: `adversary/`; `app/.gitignore`: the app binaries, `dist/`, `target/`, `node_modules/`, `.venv/`, `__pycache__/`, `.env*`, `.tui-test/`, `tui-traces/`. Ledger:
 
 ```
 # Ledger — <slug>
@@ -84,7 +84,7 @@ SCOREBOARD: done=0 self=0 unverified=0 blocked=0 todo=<N>
 
 Per story (first `todo` whose deps are finished):
 1. **Build** the smallest correct slice in `app/`; write unit/golden tests and, for user-facing stories, PTY tests named by story or contract ID.
-2. **Prove**: tests, lint/vet, build, PTY run → `evidence/US-<n>/<seq>-<oracle>.txt`. Re-run a test before citing it.
+2. **Prove**: tests, lint/vet, build, PTY run → `evidence/US-<n>/<seq>-<oracle>.txt`, then run the references/verify.md evidence check. Re-run a test before citing it.
 3. **Commit** `US-<n>: <title>` (app/ plus that story's evidence only).
 4. **Adversary**: fresh subagent given only the story's Gherkin and checklist, references/contract.md, references/verify.md and the committed app path. It verifies HEAD, re-runs oracles into `adversary/US-<n>/`, and reports pass/fail per item. On a re-check it may be told the one-line prior failure. If it dies, respawn once; if it dies again, run a same-thread check and cap at `done-self`.
 5. **Status**: all proven + fresh adversary pass → `done` · adversary same-thread or judgment-only criterion → `done-self` · toolchain missing → `done-unverified` · any fail → attempt+1, fix, re-prove · attempt 3 fails or needs a secret, paid or destructive action → `blocked`.
@@ -92,7 +92,7 @@ Per story (first `todo` whose deps are finished):
 
 ## Phase 5 — Terminal attack sweep
 
-A fresh adversary runs the references/verify.md Attack suite against a release build. Every contract ID gets pass / fail / N-A / unverified, evidence at `evidence/sweep/<ID>-<attack>.txt`, and a row in committed `06-sweep.md` (`| ID | result | evidence |`). Then:
+A fresh adversary runs the references/verify.md Attack suite against a release build (no fresh subagent available → same-thread sweep, affected stories capped at `done-self`). Every contract ID gets pass / fail / N-A / unverified, evidence at `evidence/sweep/<ID>-<attack>.txt`, and a row in committed `06-sweep.md` (`| ID | result | evidence |`). Then:
 - Run the verify.md evidence check over all of `evidence/`; any failure reopens the owning story.
 - Replay the 3 spec scenarios keystroke by keystroke in a PTY.
 - Re-run the full test suite from clean.
@@ -103,7 +103,7 @@ Any fail → reopen the story → Phase 4.
 
 ## Phase 6 — Ship (local) → references/ship.md
 
-The shipped product is `app/` alone: its release workflow always lives at `app/.github/workflows/release.yml`, and publish commands run from a clean copy of `app/` outside the build repo, never from `builds/<slug>/` directly (references/ship.md). Fill templates/install.sh, templates/install.ps1, templates/release.yml, templates/demo.tape and templates/README.md.tmpl into `app/`. Run the ship.md local proof: snapshot build of all targets, host-OS one-line install from local artifacts (install dir with a space), tamper test, workflow lint, VHS demo. VHS known-broken on the host (e.g. native Windows, charmbracelet/vhs#631) → mark PKG-5 `unverified: host vhs defect` and make sure `app/.github/workflows/release.yml` renders the demo in CI; never block shipping on it. Print the publish commands; never run them.
+The shipped product is `app/` alone, workflows under `app/.github/workflows/`. Fill templates/install.sh, templates/install.ps1, templates/release.yml, templates/demo.tape and templates/README.md.tmpl into `app/` per references/ship.md. Run its local proof: snapshot build of all targets, host-OS one-line install from local artifacts (install dir with a space), tamper test, workflow lint, VHS demo. VHS broken on the host (native Windows, charmbracelet/vhs#631) → PKG-5 `unverified: host vhs defect`, rendered by the CI `demo` job; never block shipping on it. Print the publish commands; never run them.
 
 ## Phase 7 — Report
 
