@@ -1,0 +1,36 @@
+# {{APP}}
+
+{{DESCRIPTION}}
+
+![demo](demo.gif)
+
+## Install
+
+**macOS / Linux**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/{{OWNER}}/{{REPO}}/main/install.sh | sh
+```
+
+**Windows** (PowerShell)
+
+```powershell
+powershell -c "irm https://raw.githubusercontent.com/{{OWNER}}/{{REPO}}/main/install.ps1 | iex"
+```
+
+The installers verify the download's SHA-256 checksum before installing.
+
+## Use
+
+Run `{{APP}}`. Press `?` for all keys, `q` to quit.
+
+{{USAGE}}
+
+## Configuration
+
+{{CONFIG}}
+
+## Uninstall
+
+- macOS / Linux: `rm ~/.local/bin/{{APP}}`
+- Windows: delete `%LOCALAPPDATA%\Programs\{{APP}}` and remove it from your user PATH
