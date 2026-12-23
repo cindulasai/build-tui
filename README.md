@@ -1,3 +1,5 @@
+Free, open-source hobby project. No affiliation.
+
 <h1 align="center">build-tui</h1>
 
 <p align="center">
